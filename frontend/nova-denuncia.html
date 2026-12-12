@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova denúncia — Ouvidoria de Massapê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main class="container pagina">
+  <div class="caixa larga" id="bloqueio" hidden>
+    <h1>Entre para denunciar</h1>
+    <p>Para evitar trotes, só moradores cadastrados registram denúncias. Se preferir, você pode marcar a denúncia como anônima: seu nome não aparece para ninguém.</p>
+    <a class="btn pri" href="cadastro.html">Entrar ou cadastrar</a>
+  </div>
+
+  <div class="caixa larga" id="painel" hidden>
+    <div class="abas" id="abas" hidden>
+      <button type="button" id="aba-den" aria-selected="true">Nova denúncia</button>
+      <button type="button" id="aba-adm" aria-selected="false">Painel da Prefeitura</button>
+    </div>
+
+    <form id="f-den" novalidate>
+      <h1>Registrar denúncia</h1>
+      <label for="titulo">Título do problema</label><input id="titulo" name="titulo" maxlength="150" placeholder="Ex.: Buraco na rua em frente à escola"><small class="erro-campo"></small>
+      <label for="sec">Secretaria responsável</label><select id="sec" name="id_secretaria" class="sel-sec"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+      <label for="bairro">Bairro</label><select id="bairro" name="bairro"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+      <label for="ref">Ponto de referência <span class="dica">(opcional)</span></label><input id="ref" name="endereco_referencia" maxlength="150" placeholder="Ex.: ao lado da padaria"><small class="erro-campo"></small>
+      <label for="foto-den">Foto do problema <span class="dica">(opcional, JPG, PNG ou WEBP, até 5 MB)</span></label><input id="foto-den" name="foto" type="file" accept="image/jpeg,image/png,image/webp"><small class="erro-campo"></small>
+      <div class="previa" id="previa-den"></div>
+      <label for="desc">Relato detalhado</label><textarea id="desc" name="descricao" placeholder="Conte o que está acontecendo, desde quando e quem é afetado."></textarea><small class="erro-campo"></small>
+      <label class="check"><input type="checkbox" name="anonima"> Desejo manter minha identidade anônima na publicação</label>
+      <button class="btn pri" type="submit">Enviar denúncia</button>
+      <div class="msg" hidden></div>
+    </form>
+
+    <div id="adm" hidden>
+      <form id="f-acao" novalidate>
+        <h1>Publicar ação da Prefeitura</h1>
+        <label for="a-titulo">Título</label><input id="a-titulo" name="titulo" maxlength="150"><small class="erro-campo"></small>
+        <label for="a-sec">Secretaria</label><select id="a-sec" name="id_secretaria" class="sel-sec"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+        <label for="a-cat">Categoria</label><select id="a-cat" name="categoria"><option value="">Selecione…</option><option>Obra</option><option>Saúde</option><option>Educação</option><option>Evento</option><option>Comunicado</option></select><small class="erro-campo"></small>
+        <label for="a-res">Resumo <span class="dica">(até 255 caracteres)</span></label><input id="a-res" name="resumo" maxlength="255"><small class="erro-campo"></small>
+        <label for="a-con">Texto completo</label><textarea id="a-con" name="conteudo"></textarea><small class="erro-campo"></small>
+        <label for="a-foto">Foto de capa <span class="dica">(opcional)</span></label><input id="a-foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"><small class="erro-campo"></small>
+        <button class="btn pri" type="submit">Publicar ação</button>
+        <div class="msg" hidden></div>
+      </form>
+      <hr style="margin:2.5rem 0;border:0;border-top:3px solid var(--tinta)">
+      <form id="f-sol" novalidate>
+        <h1>Registrar solução</h1>
+        <label for="s-den">Denúncia resolvida</label><select id="s-den" name="id_denuncia"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+        <label for="s-desc">Serviço executado</label><textarea id="s-desc" name="descricao_solucao"></textarea><small class="erro-campo"></small>
+        <label for="s-foto">Foto depois da intervenção <span class="dica">(opcional)</span></label><input id="s-foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"><small class="erro-campo"></small>
+        <button class="btn pri" type="submit">Marcar como resolvida</button>
+        <div class="msg" hidden></div>
+      </form>
+    </div>
+  </div>
+</main>
+<footer class="rodape" id="rodape"></footer>
+
+<script src="js/app.js"></script>
+<script>
+const obrig = (msg) => v => (v.trim() ? "" : msg);
+const REGRAS_DEN = {
+  titulo: v => (v.trim().length < 5 ? "Dê um título com pelo menos 5 caracteres." : ""),
+  id_secretaria: obrig("Escolha a secretaria responsável."),
+  bairro: obrig("Escolha o bairro."),
+  descricao: v => (v.trim().length < 20 ? "Conte com mais detalhes (mínimo de 20 caracteres)." : ""),
+};
+const REGRAS_ACAO = { titulo: obrig("Informe o título."), id_secretaria: obrig("Escolha a secretaria."), categoria: obrig("Escolha a categoria."), resumo: obrig("Escreva um resumo."), conteudo: obrig("Escreva o texto completo.") };
+const REGRAS_SOL = { id_denuncia: obrig("Escolha a denúncia."), descricao_solucao: obrig("Descreva o serviço executado.") };
+
+// Envia a foto (se houver) e devolve o endereço salvo pela API, ou null.
+const subirFoto = async input => (input.files[0] ? enviarFoto(input.files[0]) : null);
+
+async function iniciar() {
+  const admin = sessao.usuario && sessao.usuario.tipo_perfil === "admin";
+  $("#painel").hidden = false;
+  if (admin) $("#abas").hidden = false;
+  try {
+    const [secs, bairros] = await Promise.all([api("/secretarias"), api("/bairros")]);
+    document.querySelectorAll(".sel-sec").forEach(s => (s.innerHTML += secs.map(x => `<option value="${x.id_secretaria}">${esc(x.nome_secretaria)}</option>`).join("")));
+    $("#bairro").innerHTML += bairros.map(b => `<option>${esc(b)}</option>`).join("");
+  } catch (e) { mostrarAviso($("#f-den"), e.message, "erro"); }
+}
+
+function abrirAba(adm) {
+  $("#f-den").hidden = adm; $("#adm").hidden = !adm;
+  $("#aba-den").setAttribute("aria-selected", !adm); $("#aba-adm").setAttribute("aria-selected", adm);
+  if (adm) carregarAbertas();
+}
+$("#aba-den").onclick = () => abrirAba(false);
+$("#aba-adm").onclick = () => abrirAba(true);
+
+async function carregarAbertas() {
+  const lista = (await api("/denuncias?limite=200")).filter(d => d.status !== "Resolvido");
+  $("#s-den").innerHTML = `<option value="">Selecione…</option>` + lista.map(d => `<option value="${d.id_denuncia}">#${d.id_denuncia} — ${esc(d.titulo)} (${esc(d.bairro)})</option>`).join("");
+}
+
+$("#foto-den").onchange = e => previaFoto(e.target, $("#previa-den"));
+
+$("#f-den").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!validarForm(f, REGRAS_DEN)) return;
+  try {
+    const url = await subirFoto(f.foto);
+    await api("/denuncias", { metodo: "POST", corpo: { titulo: f.titulo.value, id_secretaria: f.id_secretaria.value, bairro: f.bairro.value, endereco_referencia: f.endereco_referencia.value, foto_url: url, descricao: f.descricao.value, anonima: f.anonima.checked } });
+    f.reset(); $("#previa-den").innerHTML = "";
+    mostrarAviso(f, "Denúncia enviada! Ela já aparece na página inicial.", "ok");
+  } catch (err) { mostrarAviso(f, err.message, "erro"); }
+};
+
+$("#f-acao").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!validarForm(f, REGRAS_ACAO)) return;
+  try {
+    const url = await subirFoto(f.foto);
+    await api("/acoes", { metodo: "POST", corpo: { titulo: f.titulo.value, id_secretaria: f.id_secretaria.value, categoria: f.categoria.value, resumo: f.resumo.value, conteudo: f.conteudo.value, foto_capa_url: url } });
+    f.reset(); mostrarAviso(f, "Ação publicada na página inicial.", "ok");
+  } catch (err) { mostrarAviso(f, err.message, "erro"); }
+};
+
+$("#f-sol").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!validarForm(f, REGRAS_SOL)) return;
+  try {
+    const url = await subirFoto(f.foto);
+    await api(`/denuncias/${f.id_denuncia.value}/solucao`, { metodo: "POST", corpo: { descricao_solucao: f.descricao_solucao.value, foto_depois_url: url } });
+    f.reset(); mostrarAviso(f, "Solução registrada. A denúncia foi para os Resolvidos.", "ok"); carregarAbertas();
+  } catch (err) { mostrarAviso(f, err.message, "erro"); }
+};
+
+if (sessao.token) iniciar(); else $("#bloqueio").hidden = false;
+</script>
+</body>
+</html>

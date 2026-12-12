@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar ou cadastrar — Ouvidoria de Massapê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main class="container">
+  <div class="caixa">
+    <div class="abas" role="tablist">
+      <button role="tab" id="aba-login" aria-selected="true">Entrar</button>
+      <button role="tab" id="aba-cad" aria-selected="false">Cadastrar</button>
+    </div>
+
+    <form id="f-login" novalidate>
+      <h1>Entrar</h1>
+      <label for="l-email">E-mail</label><input id="l-email" name="email" type="email" autocomplete="email"><small class="erro-campo"></small>
+      <label for="l-senha">Senha</label><input id="l-senha" name="senha" type="password" autocomplete="current-password"><small class="erro-campo"></small>
+      <button class="btn pri" type="submit">Entrar</button>
+      <div class="msg" hidden></div>
+    </form>
+
+    <form id="f-cad" novalidate hidden>
+      <h1>Criar conta</h1>
+      <p class="meta">Usamos o CPF só para confirmar que você é morador e evitar denúncias falsas.</p>
+      <label for="c-nome">Nome completo</label><input id="c-nome" name="nome" autocomplete="name"><small class="erro-campo"></small>
+      <label for="c-cpf">CPF</label><input id="c-cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><small class="erro-campo"></small>
+      <label for="c-email">E-mail</label><input id="c-email" name="email" type="email" autocomplete="email"><small class="erro-campo"></small>
+      <label for="c-tel">Telefone (opcional)</label><input id="c-tel" name="telefone" inputmode="tel" placeholder="(88) 90000-0000" maxlength="15"><small class="erro-campo"></small>
+      <label for="c-bairro">Bairro</label><select id="c-bairro" name="bairro"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+      <label for="c-senha">Senha (mínimo 6 caracteres)</label><input id="c-senha" name="senha" type="password" autocomplete="new-password"><small class="erro-campo"></small>
+      <label for="c-conf">Repita a senha</label><input id="c-conf" name="conf" type="password" autocomplete="new-password"><small class="erro-campo"></small>
+      <button class="btn pri" type="submit">Criar conta</button>
+      <div class="msg" hidden></div>
+    </form>
+  </div>
+</main>
+<footer class="rodape" id="rodape"></footer>
+
+<script src="js/app.js"></script>
+<script>
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function cpfValido(v) {
+  const d = v.replace(/\D/g, "");
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  for (const n of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < n; i++) soma += +d[i] * (n + 1 - i);
+    if (((soma * 10) % 11) % 10 !== +d[n]) return false;
+  }
+  return true;
+}
+const maskCpf = v => v.replace(/\D/g, "").slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+const maskTel = v => v.replace(/\D/g, "").slice(0, 11).replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d{1,4})$/, "$1-$2");
+
+// Cada regra devolve uma mensagem de erro ou "" quando o campo está certo.
+const REGRAS_LOGIN = {
+  email: v => !v ? "Informe seu e-mail." : !EMAIL_RE.test(v) ? "Digite um e-mail válido, como nome@email.com." : "",
+  senha: v => v ? "" : "Informe sua senha.",
+};
+const REGRAS_CAD = {
+  nome: v => v.trim().split(/\s+/).length < 2 ? "Digite nome e sobrenome." : "",
+  cpf: v => !v ? "Informe seu CPF." : !cpfValido(v) ? "CPF inválido. Confira os números." : "",
+  email: REGRAS_LOGIN.email,
+  telefone: v => v && v.replace(/\D/g, "").length < 10 ? "Telefone incompleto." : "",
+  bairro: v => v ? "" : "Escolha seu bairro.",
+  senha: v => !v ? "Crie uma senha." : v.length < 6 ? "A senha precisa ter pelo menos 6 caracteres." : "",
+  conf: (v, f) => v !== f.senha.value ? "As senhas não são iguais." : "",
+};
+
+function validar(form, regras) {
+  let ok = true;
+  for (const [nome, regra] of Object.entries(regras)) {
+    const campo = form.elements[nome], msg = regra(campo.value, form);
+    campo.setAttribute("aria-invalid", !!msg);
+    campo.nextElementSibling.textContent = msg;
+    if (msg && ok) { campo.focus(); ok = false; }
+  }
+  return ok;
+}
+function aviso(form, texto, tipo) {
+  const m = form.querySelector(".msg"); m.hidden = !texto; m.textContent = texto; m.className = "msg " + tipo;
+}
+
+function abrirAba(cad) {
+  $("#f-login").hidden = cad; $("#f-cad").hidden = !cad;
+  $("#aba-login").setAttribute("aria-selected", !cad); $("#aba-cad").setAttribute("aria-selected", cad);
+}
+$("#aba-login").onclick = () => abrirAba(false);
+$("#aba-cad").onclick = () => abrirAba(true);
+if (location.hash === "#cadastro") abrirAba(true);
+
+$("#c-cpf").oninput = e => (e.target.value = maskCpf(e.target.value));
+$("#c-tel").oninput = e => (e.target.value = maskTel(e.target.value));
+
+api("/bairros").then(lista => {
+  $("#c-bairro").innerHTML += lista.map(b => `<option>${esc(b)}</option>`).join("");
+}).catch(() => aviso($("#f-cad"), "Não foi possível carregar os bairros. Verifique a conexão com a API.", "erro"));
+
+$("#f-login").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!validar(f, REGRAS_LOGIN)) return;
+  try {
+    const r = await api("/login", { metodo: "POST", corpo: { email: f.email.value, senha: f.senha.value } });
+    sessao.salvar(r.token, r.usuario);
+    location.href = "index.html";
+  } catch (err) { aviso(f, err.message, "erro"); }
+};
+
+$("#f-cad").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!validar(f, REGRAS_CAD)) return;
+  try {
+    await api("/cadastro", { metodo: "POST", corpo: { nome: f.nome.value, cpf: f.cpf.value, email: f.email.value, telefone: f.telefone.value, bairro: f.bairro.value, senha: f.senha.value } });
+    const r = await api("/login", { metodo: "POST", corpo: { email: f.email.value, senha: f.senha.value } });
+    sessao.salvar(r.token, r.usuario);
+    aviso(f, "Conta criada! Entrando…", "ok");
+    setTimeout(() => (location.href = "index.html"), 800);
+  } catch (err) { aviso(f, err.message, "erro"); }
+};
+</script>
+</body>
+</html>

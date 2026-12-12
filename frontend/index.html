@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvidoria Pública Digital de Massapê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<div class="ticker" aria-label="Denúncias mais recentes"><div class="ticker-faixa" id="ticker"><span>Carregando denúncias recentes…</span></div></div>
+<section class="hero"><div class="container hero-in">
+  <h1>Seu problema, a gestão precisa ver.</h1>
+  <p>Registre o que está errado no seu bairro, apoie quem já denunciou e acompanhe o que a Prefeitura resolveu.</p>
+  <div class="hero-bt"><a class="btn" href="nova-denuncia.html">Fazer denúncia</a><a class="btn sec" href="resolvidos.html">Ver o que foi resolvido</a></div>
+  <div class="sol" aria-hidden="true"></div>
+</div></section>
+<main class="container">
+  <section class="atalhos-sec" aria-label="Acesso rápido">
+    <div class="atalhos">
+      <a class="atalho destaque" href="nova-denuncia.html">Fazer denúncia<small>Conte o problema em poucos passos</small></a>
+      <a class="atalho" href="ranking-secretarias.html">Consultar por secretaria<small>Veja o que cada pasta recebeu</small></a>
+      <a class="atalho" href="ranking-secretarias.html#ranking">Ranking de problemas<small>Os mais apoiados pela população</small></a>
+      <a class="atalho" href="resolvidos.html">Problemas resolvidos<small>Antes e depois das obras</small></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-acoes">
+    <h2 id="t-acoes">Ações da Prefeitura</h2>
+    <div class="grade" id="acoes"></div>
+  </section>
+
+  <section aria-labelledby="t-feed">
+    <h2 id="t-feed">Denúncias recentes</h2>
+    <div class="grade" id="feed"></div>
+  </section>
+</main>
+<footer class="rodape" id="rodape"></footer>
+
+<dialog id="modal"><div id="modal-conteudo"></div></dialog>
+
+<script src="js/app.js"></script>
+<script>
+const CAT_CLASSE = { "Em Andamento": "Andamento" };
+let acoesCache = [];
+
+function cartaoDenuncia(d) {
+  const img = d.foto_url ? `<img src="${esc(foto(d.foto_url))}" alt="Foto da denúncia: ${esc(d.titulo)}" loading="lazy">` : `<div class="sem-foto">Sem foto</div>`;
+  return `<article class="cartao">${img}<div class="corpo">
+    <span class="selo ${CAT_CLASSE[d.status] || d.status}">${esc(d.status)}</span>
+    <h3>${esc(d.titulo)}</h3>
+    <div class="meta">${esc(d.bairro)} · ${esc(d.sigla)} · por ${esc(d.autor)}</div>
+    <button class="apoio ${d.eu_apoiei ? "ativo" : ""}" data-id="${d.id_denuncia}" aria-pressed="${d.eu_apoiei}">
+      Eu também sofro com isso — <span class="n">${d.total_apoios}</span></button></div></article>`;
+}
+
+function cartaoAcao(a, i) {
+  const img = a.foto_capa_url ? `<img src="${esc(foto(a.foto_capa_url))}" alt="" loading="lazy">` : "";
+  return `<article class="cartao">${img}<div class="corpo">
+    <span class="selo cat">${esc(a.categoria)}</span><h3>${esc(a.titulo)}</h3>
+    <div class="meta">${esc(a.sigla)} · ${fmtData(a.data_publicacao)}</div><p>${esc(a.resumo)}</p>
+    <button class="btn pri" data-acao="${i}">Ler mais</button></div></article>`;
+}
+
+async function carregar() {
+  try {
+    const [rec, acoes] = await Promise.all([api("/denuncias/recentes"), api("/acoes")]);
+    acoesCache = acoes;
+    const itens = rec.map(d => `<span><b>${esc(d.bairro)}:</b> ${esc(d.titulo)}</span>`).join("");
+    $("#ticker").innerHTML = rec.length ? itens + itens : "<span>Nenhuma denúncia aberta no momento.</span>";
+    $("#acoes").innerHTML = acoes.length ? acoes.map(cartaoAcao).join("") : `<p class="vazio">Nenhuma ação publicada ainda.</p>`;
+    $("#feed").innerHTML = rec.length ? rec.map(cartaoDenuncia).join("") : `<p class="vazio">Nenhuma denúncia aberta. <a href="nova-denuncia.html">Registre a primeira.</a></p>`;
+  } catch (e) {
+    $("#feed").innerHTML = `<p class="aviso erro">${esc(e.message)}</p>`;
+    $("#ticker").innerHTML = "<span>Sem conexão com o servidor.</span>";
+  }
+}
+
+document.addEventListener("click", async ev => {
+  const apoio = ev.target.closest(".apoio");
+  if (apoio) {
+    if (!sessao.token) return (location.href = "cadastro.html");
+    const ativo = apoio.classList.contains("ativo");
+    try {
+      const r = await api(`/denuncias/${apoio.dataset.id}/apoio`, { metodo: ativo ? "DELETE" : "POST" });
+      apoio.classList.toggle("ativo", r.eu_apoiei); apoio.setAttribute("aria-pressed", r.eu_apoiei);
+      apoio.querySelector(".n").textContent = r.total_apoios;
+    } catch (e) { if (e.status === 401) location.href = "cadastro.html"; else alert(e.message); }
+  }
+  const ler = ev.target.closest("[data-acao]");
+  if (ler) {
+    const a = acoesCache[ler.dataset.acao];
+    $("#modal-conteudo").innerHTML = `${a.foto_capa_url ? `<img src="${esc(foto(a.foto_capa_url))}" alt="">` : ""}<div class="corpo">
+      <span class="selo cat">${esc(a.categoria)}</span><h2>${esc(a.titulo)}</h2>
+      <p class="meta">${esc(a.nome_secretaria)} · ${fmtData(a.data_publicacao)}</p><p>${esc(a.conteudo)}</p>
+      <button class="btn pri" onclick="$('#modal').close()">Fechar</button></div>`;
+    $("#modal").showModal();
+  }
+});
+
+carregar();
+setInterval(carregar, 30000); // atualiza os contadores a cada 30 s
+</script>
+</body>
+</html>
