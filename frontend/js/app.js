@@ -32,21 +32,21 @@ async function api(caminho, { metodo = "GET", corpo } = {}) {
 
 const PAGINAS = [
   ["index.html", "Início"], ["nova-denuncia.html", "Nova denúncia"],
-  ["ranking-secretarias.html", "Secretarias e ranking"], ["resolvidos.html", "Resolvidos"], ["relatorio.html", "Relatório"],
+  ["ranking-secretarias.html", "Secretarias e ranking"], ["resolvidos.html", "Resolvidos"],
 ];
 
 function montarCabecalho() {
   const atual = location.pathname.split("/").pop() || "index.html";
   const u = sessao.usuario;
   $("#topo").innerHTML = `<div class="container">
-    <a class="marca" href="index.html">Ouvidoria de Massapê<small>Prefeitura Municipal</small></a>
+    <a class="marca" href="index.html"><img class="brasao" src="img/brasao.png" alt=""><span>Ouvidoria de Massapê<small>Prefeitura Municipal</small></span></a>
     <button class="btn-menu" aria-expanded="false" aria-controls="menu">Menu</button>
     <div class="conta">${u ? `<span>Olá, ${esc(u.nome.split(" ")[0])}</span><button class="btn sec" id="sair">Sair</button>` : `<a class="btn" href="cadastro.html">Entrar ou cadastrar</a>`}</div>
-    <nav class="menu" id="menu">${PAGINAS.map(([h, t]) => `<a href="${h}" ${h === atual ? 'class="ativa" aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div>`;
+    <nav class="menu" id="menu">${PAGINAS.concat(u && u.tipo_perfil === "admin" ? [["admin.html", "Área da Prefeitura"], ["relatorio.html", "Relatório"]] : []).map(([h, t]) => `<a href="${h}" ${h === atual ? 'class="ativa" aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div>`;
   const bt = $(".btn-menu");
   bt.onclick = () => { const a = $("#menu").classList.toggle("aberto"); bt.setAttribute("aria-expanded", a); };
   if (u) $("#sair").onclick = () => sessao.sair();
-  $("#rodape").innerHTML = `<div class="container">Ouvidoria Pública Digital de Massapê — Ceará. Projeto acadêmico de Análise e Desenvolvimento de Sistemas.</div>`;
+  $("#rodape").innerHTML = `<div class="container">Ouvidoria Pública Digital de Massapê — Ceará. Projeto acadêmico de Análise e Desenvolvimento de Sistemas. · <a href="admin.html">Acesso da Prefeitura</a></div>`;
 }
 document.addEventListener("DOMContentLoaded", montarCabecalho);
 

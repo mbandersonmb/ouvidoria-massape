@@ -21,6 +21,9 @@ r, H_MARIA = login("maria@email.com", "senha123"); ok(r.status_code == 200, "log
 r, _ = login("maria@email.com", "errada");          ok(r.status_code == 401, "senha errada bloqueia")
 r, H_ADMIN = login("admin@massape.ce.gov.br", "admin123"); ok(r.status_code == 200, "login admin")
 
+r = c.post("/api/admin/login", json={"email": "maria@email.com", "senha": "senha123"}); ok(r.status_code == 403, "login da Prefeitura recusa cidadão")
+r = c.post("/api/admin/login", json={"email": "admin@massape.ce.gov.br", "senha": "admin123"}); ok(r.status_code == 200 and r.json["usuario"]["tipo_perfil"] == "admin", "login da Prefeitura aceita admin")
+
 # cadastro
 r = c.post("/api/cadastro", json={"nome": "Teste", "cpf": "123.456.789-00", "email": "t@t.com", "bairro": "Centro", "senha": "123456"})
 ok(r.status_code == 400, "CPF inválido recusado")
@@ -68,6 +71,8 @@ ok(any(x["id_solucao"] == sol and x["comentarios"] for x in res), "resolvidos tr
 # ações e relatório
 ok(c.post("/api/acoes", json={"titulo": "a", "resumo": "b", "conteudo": "c", "id_secretaria": 1, "categoria": "Obra"}, headers=H_MARIA).status_code == 403, "cidadão não cria ação")
 r = c.post("/api/acoes", json={"titulo": "a", "resumo": "b", "conteudo": "c", "id_secretaria": 1, "categoria": "Obra"}, headers=H_ADMIN); ok(r.status_code == 201, "admin cria ação")
-rel = c.get("/api/relatorio").json
+ok(c.get("/api/relatorio").status_code == 401, "relatório exige login")
+ok(c.get("/api/relatorio", headers=H_MARIA).status_code == 403, "cidadão não vê o relatório")
+rel = c.get("/api/relatorio", headers=H_ADMIN).json
 ok(rel["resumo"]["total"] == sum(x["total_denuncias"] for x in rel["por_secretaria"]), "relatório consistente")
 print("\nTodos os testes passaram.")

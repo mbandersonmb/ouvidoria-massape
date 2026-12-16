@@ -43,7 +43,6 @@ section{margin-top:3.2rem}
 .ticker span::after{content:"";position:absolute;right:-.2rem;top:50%;width:9px;height:9px;margin-top:-4.5px;background:var(--tinta);transform:rotate(45deg)}
 .ticker span b{font-weight:700;color:var(--acude-esc)}
 @keyframes rolar{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.ticker-faixa{animation:none}.ticker{overflow-x:auto}}
 
 /* abertura com o sol do sertão */
 .hero{background:var(--acude);color:#fff;position:relative;overflow:hidden;border-bottom:3px solid var(--tinta);padding-block:3.5rem 6rem;background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px)}
@@ -136,3 +135,54 @@ input[type=file]{padding:.6rem;background:var(--fundo);border-style:dashed}
 .rank .qtd{font-family:var(--titulo);font-weight:800;font-size:1.7rem;text-align:right;line-height:1}
 .rank .qtd small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:.8rem;font-weight:400;color:var(--suave)}
 @media (max-width:520px){.rank li{grid-template-columns:auto 1fr}.rank .qtd{grid-column:1/-1;text-align:left}}
+
+/* resolvidos: antes e depois, curtidas e comentários */
+.grade.larga{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr))}
+.antes-depois{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--tinta)}
+.antes-depois .lado{position:relative}
+.antes-depois .lado+.lado{border-left:2px solid var(--tinta)}
+.antes-depois img,.antes-depois .sem-foto{height:170px;border-bottom:0}
+.rotulo{position:absolute;left:.6rem;top:.6rem;background:var(--tinta);color:#fff;font-size:.78rem;font-weight:700;padding:.1rem .65rem;border-radius:99px}
+.lado:last-child .rotulo{background:var(--sol);color:var(--tinta)}
+.comentarios{margin:0;padding:0;list-style:none;display:grid;gap:.4rem;max-height:150px;overflow:auto;font-size:.95rem}
+.comentar{display:flex;gap:.5rem;align-items:center}
+.comentar input{margin-top:0}
+form.comentar .btn{width:auto;margin-top:0;padding:.6rem 1rem}
+
+/* relatório: números, tabela e gráfico de barras */
+.estat{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+.estat div{background:var(--papel);border:2px solid var(--tinta);border-radius:var(--raio);padding:1rem 1.2rem;box-shadow:var(--sombra)}
+.estat b{display:block;font-family:var(--titulo);font-size:2.4rem;line-height:1.1}
+.estat b small{font-size:1rem;color:var(--suave);font-family:"Atkinson Hyperlegible",sans-serif}
+.estat span{color:var(--suave);font-size:.92rem}
+.tabela-rolagem{overflow-x:auto;border:2px solid var(--tinta);border-radius:var(--raio);background:var(--papel);box-shadow:var(--sombra)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--linha)}
+th{background:var(--tinta);color:#fff;white-space:nowrap}
+.num{text-align:right}
+tbody tr:last-child td{border-bottom:0}
+.barras{display:grid;gap:.7rem;background:var(--papel);border:2px solid var(--tinta);border-radius:var(--raio);padding:1.3rem;box-shadow:var(--sombra)}
+.barra{display:grid;grid-template-columns:minmax(120px,220px) 1fr 2.5rem;gap:.8rem;align-items:center}
+.trilho{background:var(--fundo);border:2px solid var(--tinta);border-radius:99px;height:1.5rem;overflow:hidden}
+.preench{height:100%;background:var(--acude);border-right:2px solid var(--tinta)}
+.barra:first-child .preench{background:var(--tinta)}
+.barra b{text-align:right;font-family:var(--titulo);font-size:1.15rem}
+@media (max-width:768px){.estat{grid-template-columns:repeat(2,1fr)}.barra{grid-template-columns:105px 1fr 2rem;gap:.5rem}}
+@media (max-width:520px){.antes-depois img,.antes-depois .sem-foto{height:130px}}
+
+/* ajustes: itens escondidos, rodapé no fim da janela, link do rodapé */
+[hidden]{display:none!important}
+body{min-height:100vh;display:flex;flex-direction:column}
+body>*{flex-shrink:0}
+main{flex:1 0 auto}
+.rodape a{color:#fff}
+
+/* brasão no topo, foto na abertura e faixa de denúncias sempre rolando */
+.marca{display:flex;align-items:center;gap:.75rem}
+.marca .brasao{height:48px;width:auto;flex-shrink:0}
+.hero-foto{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(440px,40vw);aspect-ratio:16/10;object-fit:cover;border:3px solid var(--tinta);border-radius:var(--raio);box-shadow:8px 8px 0 var(--tinta);background:#fff}
+@media (max-width:960px){.hero-foto{position:static;transform:none;width:min(520px,100%);margin-top:1.8rem;display:block}}
+.ticker{position:relative}
+.ticker-faixa.parada{animation:none}
+.ticker.pausado .ticker-faixa{animation-play-state:paused}
+.ticker-pausa{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);z-index:2;background:var(--tinta);color:#fff;border:0;border-radius:99px;padding:.2rem .85rem;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;box-shadow:-10px 0 12px var(--sol)}

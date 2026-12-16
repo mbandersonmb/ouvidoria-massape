@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área da Prefeitura — Ouvidoria de Massapê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main class="container pagina">
+  <div class="caixa" id="entrada">
+    <h1>Acesso da Prefeitura</h1>
+    <p class="meta">Área exclusiva para servidores autorizados. Cidadãos entram pela página de <a href="cadastro.html">login e cadastro</a>.</p>
+    <form id="f-login" novalidate>
+      <label for="l-email">E-mail</label><input id="l-email" name="email" type="email" autocomplete="username"><small class="erro-campo"></small>
+      <label for="l-senha">Senha</label><input id="l-senha" name="senha" type="password" autocomplete="current-password"><small class="erro-campo"></small>
+      <button class="btn pri" type="submit">Entrar na área da Prefeitura</button>
+      <div class="msg" hidden></div>
+    </form>
+  </div>
+
+  <div class="caixa larga" id="painel" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem">
+      <h1 style="margin:0">Área da Prefeitura</h1><a class="btn" href="relatorio.html">Ver relatório gerencial</a>
+    </div>
+    <div class="abas">
+      <button type="button" data-aba="aba-status" aria-selected="true">Atualizar status</button>
+      <button type="button" data-aba="aba-sol" aria-selected="false">Registrar solução</button>
+      <button type="button" data-aba="aba-acao" aria-selected="false">Publicar ação</button>
+    </div>
+
+    <section class="aba" id="aba-status" style="margin-top:0">
+      <form id="f-status" novalidate>
+        <label for="st-den">Denúncia</label><select id="st-den" name="id_denuncia"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+        <label for="st-novo">Novo status</label><select id="st-novo" name="status"><option value="">Selecione…</option><option>Pendente</option><option>Em Andamento</option></select><small class="erro-campo"></small>
+        <button class="btn pri" type="submit">Atualizar status</button>
+        <div class="msg" hidden></div>
+      </form>
+    </section>
+
+    <section class="aba" id="aba-sol" style="margin-top:0" hidden>
+      <form id="f-sol" novalidate>
+        <label for="s-den">Denúncia resolvida</label><select id="s-den" name="id_denuncia"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+        <label for="s-desc">Serviço executado</label><textarea id="s-desc" name="descricao_solucao"></textarea><small class="erro-campo"></small>
+        <label for="s-foto">Foto depois da intervenção <span class="dica">(opcional)</span></label><input id="s-foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"><small class="erro-campo"></small>
+        <button class="btn pri" type="submit">Marcar como resolvida</button>
+        <div class="msg" hidden></div>
+      </form>
+    </section>
+
+    <section class="aba" id="aba-acao" style="margin-top:0" hidden>
+      <form id="f-acao" novalidate>
+        <label for="a-titulo">Título</label><input id="a-titulo" name="titulo" maxlength="150"><small class="erro-campo"></small>
+        <label for="a-sec">Secretaria</label><select id="a-sec" name="id_secretaria"><option value="">Selecione…</option></select><small class="erro-campo"></small>
+        <label for="a-cat">Categoria</label><select id="a-cat" name="categoria"><option value="">Selecione…</option><option>Obra</option><option>Saúde</option><option>Educação</option><option>Evento</option><option>Comunicado</option></select><small class="erro-campo"></small>
+        <label for="a-res">Resumo <span class="dica">(até 255 caracteres)</span></label><input id="a-res" name="resumo" maxlength="255"><small class="erro-campo"></small>
+        <label for="a-con">Texto completo</label><textarea id="a-con" name="conteudo"></textarea><small class="erro-campo"></small>
+        <label for="a-foto">Foto de capa <span class="dica">(opcional)</span></label><input id="a-foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"><small class="erro-campo"></small>
+        <button class="btn pri" type="submit">Publicar ação</button>
+        <div class="msg" hidden></div>
+      </form>
+    </section>
+  </div>
+</main>
+<footer class="rodape" id="rodape"></footer>
+
+<script src="js/app.js"></script>
+<script>
+const obrig = msg => v => (v.trim() ? "" : msg);
+const subirFoto = async input => (input.files[0] ? enviarFoto(input.files[0]) : null);
+const eAdmin = () => sessao.token && sessao.usuario && sessao.usuario.tipo_perfil === "admin";
+
+async function carregarAbertas() {
+  const lista = (await api("/denuncias?limite=200")).filter(d => d.status !== "Resolvido");
+  const ops = `<option value="">Selecione…</option>` + lista.map(d => `<option value="${d.id_denuncia}">#${d.id_denuncia} — ${esc(d.titulo)} (${esc(d.bairro)}) · ${esc(d.status)}</option>`).join("");
+  $("#st-den").innerHTML = ops; $("#s-den").innerHTML = ops;
+}
+
+async function abrirPainel() {
+  $("#entrada").hidden = true; $("#painel").hidden = false;
+  try {
+    const secs = await api("/secretarias");
+    $("#a-sec").innerHTML += secs.map(x => `<option value="${x.id_secretaria}">${esc(x.nome_secretaria)}</option>`).join("");
+    await carregarAbertas();
+  } catch (e) { alert(e.message); }
+}
+
+document.querySelectorAll("[data-aba]").forEach(b => (b.onclick = () => {
+  document.querySelectorAll("[data-aba]").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".aba").forEach(a => (a.hidden = a.id !== b.dataset.aba));
+}));
+
+function ligar(id, regras, enviar, ok, depois) {
+  $(id).onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target;
+    if (!validarForm(f, regras)) return;
+    try { await enviar(f); f.reset(); mostrarAviso(f, ok, "ok"); if (depois) depois(); }
+    catch (err) { mostrarAviso(f, err.message, "erro"); }
+  };
+}
+
+ligar("#f-status", { id_denuncia: obrig("Escolha a denúncia."), status: obrig("Escolha o novo status.") },
+  f => api(`/denuncias/${f.id_denuncia.value}/status`, { metodo: "PATCH", corpo: { status: f.status.value } }),
+  "Status atualizado.", carregarAbertas);
+
+ligar("#f-sol", { id_denuncia: obrig("Escolha a denúncia."), descricao_solucao: obrig("Descreva o serviço executado.") },
+  async f => {
+    const url = await subirFoto(f.foto);
+    await api(`/denuncias/${f.id_denuncia.value}/solucao`, { metodo: "POST", corpo: { descricao_solucao: f.descricao_solucao.value, foto_depois_url: url } });
+  }, "Solução registrada. A denúncia foi para os Resolvidos.", carregarAbertas);
+
+ligar("#f-acao", { titulo: obrig("Informe o título."), id_secretaria: obrig("Escolha a secretaria."), categoria: obrig("Escolha a categoria."), resumo: obrig("Escreva um resumo."), conteudo: obrig("Escreva o texto completo.") },
+  async f => {
+    const url = await subirFoto(f.foto);
+    await api("/acoes", { metodo: "POST", corpo: { titulo: f.titulo.value, id_secretaria: f.id_secretaria.value, categoria: f.categoria.value, resumo: f.resumo.value, conteudo: f.conteudo.value, foto_capa_url: url } });
+  }, "Ação publicada na página inicial.");
+
+$("#f-login").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (!validarForm(f, { email: obrig("Informe o e-mail."), senha: obrig("Informe a senha.") })) return;
+  try {
+    const r = await api("/admin/login", { metodo: "POST", corpo: { email: f.email.value, senha: f.senha.value } });
+    sessao.salvar(r.token, r.usuario);
+    location.reload();
+  } catch (err) { mostrarAviso(f, err.message, "erro"); }
+};
+
+if (eAdmin()) abrirPainel();
+</script>
+</body>
+</html>

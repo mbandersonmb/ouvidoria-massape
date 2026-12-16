@@ -226,6 +226,21 @@ def login():
     })
 
 
+@app.post("/api/admin/login")
+def login_admin():
+    d = corpo()
+    u = consulta_um("SELECT * FROM usuarios WHERE email = ?", ((d.get("email") or "").strip().lower(),))
+    if not u or not conferir_senha(d.get("senha") or "", u["senha_hash"]):
+        return erro("E-mail ou senha incorretos.", 401)
+    if u["tipo_perfil"] != "admin":
+        return erro("Esta conta não tem acesso à área da Prefeitura.", 403)
+    return jsonify({
+        "token": serializer.dumps({"id": u["id_usuario"]}),
+        "usuario": {"id_usuario": u["id_usuario"], "nome": u["nome"], "email": u["email"],
+                    "bairro": u["bairro"], "tipo_perfil": u["tipo_perfil"]},
+    })
+
+
 @app.get("/api/me")
 @exige_login
 def me():
@@ -531,6 +546,7 @@ def criar_acao():
 
 # ---------------------------------------------------------------- relatório
 @app.get("/api/relatorio")
+@exige_admin
 def relatorio():
     por_secretaria = consulta("""
         SELECT s.nome_secretaria, s.sigla,

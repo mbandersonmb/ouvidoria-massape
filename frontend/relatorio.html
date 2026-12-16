@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório gerencial — Ouvidoria de Massapê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main class="container pagina">
+  <h1>Relatório gerencial</h1>
+  <p class="meta">Dados atualizados do banco: o que a população relatou e o que a gestão entregou.</p>
+  <div class="estat" id="estat"></div>
+
+  <section aria-labelledby="t-sec">
+    <h2 id="t-sec">Demandas e soluções por secretaria</h2>
+    <div class="tabela-rolagem"><table>
+      <thead><tr><th>Secretaria</th><th class="num">Recebidas</th><th class="num">Pendentes</th><th class="num">Em andamento</th><th class="num">Resolvidas</th><th class="num">Ações da Prefeitura</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="t-top">
+    <h2 id="t-top">Top 5 problemas mais votados</h2>
+    <ol class="rank" id="top5"></ol>
+  </section>
+
+  <section aria-labelledby="t-bairro">
+    <h2 id="t-bairro">Denúncias por bairro</h2>
+    <div class="barras" id="bairros"></div>
+  </section>
+</main>
+<footer class="rodape" id="rodape"></footer>
+
+<script src="js/app.js"></script>
+<script>
+async function carregar() {
+  try {
+    const r = await api("/relatorio"), t = r.resumo;
+    const taxa = t.total ? Math.round((t.resolvidas * 100) / t.total) : 0;
+    $("#estat").innerHTML = [["Denúncias recebidas", t.total], ["Pendentes", t.pendentes], ["Em andamento", t.em_andamento], ["Resolvidas", `${t.resolvidas} <small>(${taxa}%)</small>`]]
+      .map(([rot, v]) => `<div><b>${v}</b><span>${rot}</span></div>`).join("");
+
+    $("#tabela").innerHTML = r.por_secretaria.map(s => `<tr><td><b>${esc(s.sigla)}</b> <span class="meta">${esc(s.nome_secretaria)}</span></td>
+      <td class="num">${s.total_denuncias}</td><td class="num">${s.pendentes}</td><td class="num">${s.em_andamento}</td>
+      <td class="num">${s.resolvidas}</td><td class="num">${s.acoes_preventivas}</td></tr>`).join("");
+
+    $("#top5").innerHTML = r.top5.length ? r.top5.map(d => `<li><div><h3>${esc(d.titulo)}</h3><div class="meta">${esc(d.bairro)} · ${esc(d.sigla)} ·
+      <span class="selo ${classeStatus(d.status)}">${esc(d.status)}</span></div></div>
+      <div class="qtd">${d.total_apoios}<small>${d.total_apoios === 1 ? "pessoa afetada" : "pessoas afetadas"}</small></div></li>`).join("")
+      : `<li style="display:block">Ainda não há denúncias.</li>`;
+
+    const max = r.por_bairro.length ? r.por_bairro[0].total : 1;
+    $("#bairros").innerHTML = r.por_bairro.length ? r.por_bairro.map(b => `<div class="barra"><span>${esc(b.bairro)}</span>
+      <div class="trilho"><div class="preench" style="width:${(b.total * 100) / max}%"></div></div><b>${b.total}</b></div>`).join("")
+      : `<p class="vazio">Ainda não há denúncias.</p>`;
+  } catch (e) { $("#estat").innerHTML = `<p class="aviso erro">${esc(e.message)}</p>`; }
+}
+if (sessao.usuario && sessao.usuario.tipo_perfil === "admin") carregar();
+else document.querySelector("main").innerHTML = `<div class="caixa larga"><h1>Acesso restrito</h1>
+  <p>O relatório gerencial é exclusivo da Prefeitura. Entre pela área da Prefeitura para consultá-lo.</p>
+  <a class="btn pri" href="admin.html">Área da Prefeitura</a></div>`;
+</script>
+</body>
+</html>

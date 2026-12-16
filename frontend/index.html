@@ -10,12 +10,13 @@
 </head>
 <body>
 <header class="topo" id="topo"></header>
-<div class="ticker" aria-label="Denúncias mais recentes"><div class="ticker-faixa" id="ticker"><span>Carregando denúncias recentes…</span></div></div>
+<div class="ticker" aria-label="Denúncias mais recentes"><div class="ticker-faixa parada" id="ticker"><span>Carregando denúncias recentes…</span></div>
+  <button class="ticker-pausa" id="pausa" type="button" aria-pressed="false">Pausar</button></div>
 <section class="hero"><div class="container hero-in">
   <h1>Seu problema, a gestão precisa ver.</h1>
   <p>Registre o que está errado no seu bairro, apoie quem já denunciou e acompanhe o que a Prefeitura resolveu.</p>
   <div class="hero-bt"><a class="btn" href="nova-denuncia.html">Fazer denúncia</a><a class="btn sec" href="resolvidos.html">Ver o que foi resolvido</a></div>
-  <div class="sol" aria-hidden="true"></div>
+  <img class="hero-foto" src="img/praca-massape.jpg" alt="Praça central de Massapê com a torre do relógio ao entardecer">
 </div></section>
 <main class="container">
   <section class="atalhos-sec" aria-label="Acesso rápido">
@@ -69,12 +70,16 @@ async function carregar() {
     const [rec, acoes] = await Promise.all([api("/denuncias/recentes"), api("/acoes")]);
     acoesCache = acoes;
     const itens = rec.map(d => `<span><b>${esc(d.bairro)}:</b> ${esc(d.titulo)}</span>`).join("");
-    $("#ticker").innerHTML = rec.length ? itens + itens : "<span>Nenhuma denúncia aberta no momento.</span>";
+    const metade = itens.repeat(3); // repete para a faixa nunca ficar com buracos
+    $("#ticker").innerHTML = rec.length ? metade + metade : "<span>Nenhuma denúncia aberta no momento.</span>";
+    $("#ticker").classList.toggle("parada", !rec.length);
+    const dur = Math.max(30, rec.length * 20) + "s";
+    if ($("#ticker").style.animationDuration !== dur) $("#ticker").style.animationDuration = dur;
     $("#acoes").innerHTML = acoes.length ? acoes.map(cartaoAcao).join("") : `<p class="vazio">Nenhuma ação publicada ainda.</p>`;
     $("#feed").innerHTML = rec.length ? rec.map(cartaoDenuncia).join("") : `<p class="vazio">Nenhuma denúncia aberta. <a href="nova-denuncia.html">Registre a primeira.</a></p>`;
   } catch (e) {
     $("#feed").innerHTML = `<p class="aviso erro">${esc(e.message)}</p>`;
-    $("#ticker").innerHTML = "<span>Sem conexão com o servidor.</span>";
+    $("#ticker").innerHTML = "<span>Sem conexão com o servidor.</span>"; $("#ticker").classList.add("parada");
   }
 }
 
@@ -99,6 +104,11 @@ document.addEventListener("click", async ev => {
     $("#modal").showModal();
   }
 });
+
+$("#pausa").onclick = e => {
+  const p = $(".ticker").classList.toggle("pausado");
+  e.target.textContent = p ? "Continuar" : "Pausar"; e.target.setAttribute("aria-pressed", p);
+};
 
 carregar();
 setInterval(carregar, 30000); // atualiza os contadores a cada 30 s
