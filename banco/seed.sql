@@ -1,4 +1,3 @@
--- Dados de teste da Ouvidoria de Massapê (usuários são criados pelo init_db.py, com senha em hash)
 INSERT INTO secretarias (nome_secretaria, sigla, descricao) VALUES
  ('Secretaria de Saúde', 'SESAU', 'Postos de saúde, vacinação e vigilância sanitária'),
  ('Secretaria Social e Habitação', 'SESH', 'Programas sociais, atendimento às famílias e moradia'),
@@ -13,7 +12,6 @@ INSERT INTO secretarias (nome_secretaria, sigla, descricao) VALUES
  ('Secretaria de Produção Rural, Recursos Hídricos e Meio Ambiente', 'SEPRHMA', 'Zona rural, açudes, poços, limpeza urbana e meio ambiente'),
  ('Secretaria de Segurança, Trânsito e Defesa Civil', 'SESTDC', 'Sinalização, trânsito, segurança e defesa civil');
 
--- id_usuario 1 = admin, 2..5 = cidadãos (criados pelo init_db.py)
 INSERT INTO denuncias (id_usuario, id_secretaria, titulo, descricao, bairro, endereco_referencia, foto_url, anonima, status, data_criacao) VALUES
  (2, 9, 'Buraco enorme na rua principal', 'Buraco grande causando acidentes com motos.', 'Centro', 'Próximo à praça da matriz', NULL, 0, 'Pendente', '2026-11-20 09:15:00'),
  (3, 9, 'Poste sem iluminação', 'Rua totalmente escura há semanas, risco de assaltos.', 'Cohab Nova', 'Em frente à quadra', NULL, 1, 'Em Andamento', '2026-11-22 19:40:00'),

@@ -1,4 +1,3 @@
--- Ouvidoria Pública Digital de Massapê - Estrutura (SQLite)
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE usuarios (

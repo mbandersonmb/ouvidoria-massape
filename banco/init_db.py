@@ -1,4 +1,3 @@
-"""Cria o banco SQLite da Ouvidoria de Massapê e gera o dump .sql."""
 import hashlib, os, secrets, sqlite3
 
 BASE = os.path.dirname(os.path.abspath(__file__))

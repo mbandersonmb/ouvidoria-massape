@@ -1,4 +1,3 @@
-"""Queries do relatório gerencial (corrigidas)."""
 import os, sqlite3
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ouvidoria.db")
 

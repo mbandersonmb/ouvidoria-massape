@@ -1,4 +1,3 @@
-// Endereço da API. Ao publicar o back-end, troque pelo endereço público.
 const API_URL = "http://localhost:5000/api";
 
 const $ = (s, r = document) => r.querySelector(s);
